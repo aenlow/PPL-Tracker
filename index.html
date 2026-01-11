@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+    <title>PPL Hypertrophy Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        input, textarea, select {
+            -webkit-user-select: text;
+            user-select: text;
+            font-size: 16px !important;
+        }
+
+        html {
+            height: 100%;
+            height: 100vh;
+            height: 100dvh;
+            height: -webkit-fill-available;
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
+        }
+
+        body {
+            height: 100%;
+            height: 100vh;
+            height: 100dvh;
+            height: -webkit-fill-available;
+            width: 100%;
+            overflow: hidden;
+            position: fixed;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a1a;
+            -webkit-overflow-scrolling: touch;
+            touch-action: manipulation;
+            color: #ffffff;
+        }
+
+        .app-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            background: #1a1a1a;
+            max-width: 100%;
+            margin: 0 auto;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        @media (min-width: 430px) {
+            .app-container {
+                max-width: 430px;
+                box-shadow: 0 0 40px rgba(0,0,0,0.5);
+            }
+        }
+
+        .header {
+            background: #1a1a1a;
+            color: white;
+            padding: 0 20px 8px 20px;
+            padding-top: calc(16px + env(safe-area-inset-top, 0px));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: fit-content;
+            flex-shrink: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @supports not (padding-top: env(safe-area-inset-top)) {
+            .header {
+                padding-top: 28px;
+            }
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 0;
+            margin-bottom: 4px;
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            opacity: 0.7;
+            font-size: 14px;
+            position: relative;
+            z-index: 1;
+            margin: 0;
+            text-align: center;
+            color: #ffffff;
+        }
+
+        .content {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+            position: relative;
+            min-height: 0;
+            background: #1a1a1a;
+            padding: 20px;
+            padding-bottom: calc(84px + env(safe-area-inset-bottom, 16px));
+        }
+
+        .nav {
+            background: #2a2a2a;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            padding: 8px;
+            padding-bottom: max(env(safe-area-inset-bottom, 8px), 8px);
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        @supports not (padding-bottom: env(safe-area-inset-bottom)) {
+            .nav {
+                min-height: 84px;
+                padding-bottom: 16px;
+            }
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 12px 8px;
+            background: none;
+            border: none;
+            font-size: 11px;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.6);
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            position: relative;
+            font-weight: 500;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-item:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .nav-item .icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .nav.hidden {
+            display: none !important;
+        }
+
+        .card {
+            background: #2a2a2a;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            position: relative;
+            overflow: visible;
+            animation: slideUp 0.4s ease;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card h2 {
+            font-size: 22px;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .card h3 {
+            font-size: 18px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: none;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0.8;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .exercise-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .exercise-header {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #667eea;
+        }
+
+        .set-row {
+            display: grid;
+            grid-template-columns: 60px 1fr auto;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+
+        .set-label {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .set-inputs {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .set-target {
+            font-size: 12px;
+            opacity: 0.6;
+            margin-bottom: 4px;
+        }
+
+        .weight-input-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .weight-btn {
+            background: rgba(102, 126, 234, 0.3);
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .weight-btn:active {
+            background: rgba(102, 126, 234, 0.5);
+        }
+
+        .weight-input {
+            width: 70px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            color: white;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .reps-input {
+            width: 50px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            color: white;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .complete-set-btn {
+            background: rgba(76, 175, 80, 0.3);
+            border: 1px solid rgba(76, 175, 80, 0.5);
+            color: #4caf50;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            justify-self: end;
+        }
+
+        .complete-set-btn:active {
+            background: rgba(76, 175, 80, 0.5);
+        }
+
+        .complete-set-btn.completed {
+            background: rgba(76, 175, 80, 0.8);
+            color: white;
+            border-color: #4caf50;
+        }
+
+        .week-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .week-banner.deload {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+
+        .chart-container {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 16px;
+            min-height: 200px;
+            position: relative;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .setup-screen {
+            text-align: center;
+        }
+
+        .setup-screen h2 {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .setup-screen p {
+            opacity: 0.7;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .setup-grid {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .notification {
+            position: fixed;
+            top: calc(20px + env(safe-area-inset-top, 0px));
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(102, 126, 234, 0.95);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .notification.show {
+            opacity: 1;
+        }
+
+        .dropdown {
+            position: relative;
+            z-index: 50;
+        }
+
+        .dropdown-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 14px 16px;
+            border-radius: 12px;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .dropdown-toggle span:last-child {
+            transition: transform 0.3s ease;
+        }
+        
+        .dropdown.open .dropdown-toggle span:last-child {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: #2a2a2a;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+        }
+
+        .dropdown-item {
+            padding: 16px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: background 0.2s ease;
+            color: white;
+            font-size: 15px;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover, .dropdown-item.selected {
+            background: rgba(102, 126, 234, 0.3);
+        }
+        
+        .dropdown-item.selected {
+            background: rgba(102, 126, 234, 0.2);
+            font-weight: 600;
+        }
+
+        .volume-display {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .volume-label {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-bottom: 4px;
+        }
+
+        .volume-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal {
+            background: #2a2a2a;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .modal h2 {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .modal p {
+            opacity: 0.8;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .modal-buttons .btn {
+            flex: 1;
+        }
+
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 180px;
+            gap: 8px;
+            padding: 20px 0;
+        }
+
+        .bar {
+            flex: 1;
+            background: linear-gradient(to top, #667eea 0%, #764ba2 100%);
+            border-radius: 8px 8px 0 0;
+            min-height: 20px;
+            position: relative;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -25px;
+            font-size: 11px;
+            opacity: 0.7;
+            white-space: nowrap;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -20px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .line-chart {
+            position: relative;
+            height: 200px;
+            padding: 20px 0;
+        }
+
+        .line-chart svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-point {
+            fill: #667eea;
+            stroke: white;
+            stroke-width: 2;
+        }
+
+        .chart-line {
+            fill: none;
+            stroke: #667eea;
+            stroke-width: 3;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1 id="headerTitle">PPL Tracker</h1>
+            <p id="headerSubtitle">8-Week Hypertrophy Program</p>
+        </div>
+
+        <div class="content" id="content">
+            <!-- Dynamic content loaded here -->
+        </div>
+
+        <div class="nav" id="nav">
+            <button class="nav-item active" onclick="showWorkouts()">
+                <span class="icon">💪</span>
+                <span>Workouts</span>
+            </button>
+            <button class="nav-item" onclick="showBodyweight()">
+                <span class="icon">⚖️</span>
+                <span>Body</span>
+            </button>
+            <button class="nav-item" onclick="showStats()">
+                <span class="icon">📊</span>
+                <span>Stats</span>
+            </button>
+            <button class="nav-item" onclick="showSettings()">
+                <span class="icon">⚙️</span>
+                <span>Settings</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Equipment type mapping for each exercise
+        const EQUIPMENT_TYPE = {
+            BARBELL: 'barbell',      // 45lb bar, 5lb increments
+            EZ_BAR: 'ezbar',         // 20lb bar, 5lb increments
+            DUMBBELL: 'dumbbell',    // 2.5lb increments, max 52.5lb per hand
+            CABLE: 'cable',          // 5lb increments
+            BODYWEIGHT: 'bodyweight' // No weight
+        };
+
+        // Program Data Structure
+        const PROGRAM = {
+            weeks: 8,
+            deloadWeek: 6,
+            workoutsPerWeek: 6,
+            upperIncrement: 5,
+            lowerIncrement: 10,
+            workouts: {
+                'Chest Day 1': [
+                    { name: 'Bench Press', sets: 4, reps: '8-10', baseRef: 'benchPress', percentage: 100, isUpper: true, equipment: EQUIPMENT_TYPE.BARBELL },
+                    { name: 'Pause Bench Press (2-sec pause)', sets: 3, reps: '8-10', baseRef: 'benchPress', percentage: 85, isUpper: true, equipment: EQUIPMENT_TYPE.BARBELL },
+                    { name: 'Incline Press', sets: 3, reps: '10-12', baseRef: 'inclinePress', percentage: 100, isUpper: true, equipment: EQUIPMENT_TYPE.DUMBBELL },
+                    { name: 'Cable Flyes (High to Low)', sets: 3, reps: '12-15', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Seated DB Shoulder Press', sets: 3, reps: '8-10', baseRef: 'shoulderPress', percentage: 100, isUpper: true, equipment: EQUIPMENT_TYPE.DUMBBELL },
+                    { name: 'Cable Lateral Raises', sets: 4, reps: '12-15', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Tricep Rope Pushdowns', sets: 3, reps: '10-12', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Overhead Cable Extensions', sets: 3, reps: '12-15', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE }
+                ],
+                'Back Day 1': [
+                    { name: 'Wide Grip Lat Pulldown', sets: 4, reps: '8-10', baseRef: 'latPulldown', percentage: 100, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Close Grip Lat Pulldown', sets: 3, reps: '10-12', baseRef: 'latPulldown', percentage: 90, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Chest Supported DB Row', sets: 4, reps: '10-12', baseRef: 'chestSupportedRow', percentage: 100, isUpper: true, equipment: EQUIPMENT_TYPE.DUMBBELL },
+                    { name: 'Straight Arm Pulldowns', sets: 3, reps: '12-15', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Face Pulls', sets: 4, reps: '15-20', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'EZ Bar Curl', sets: 3, reps: '8-10', baseRef: 'ezBarCurl', percentage: 100, isUpper: true, equipment: EQUIPMENT_TYPE.EZ_BAR },
+                    { name: 'Cable Hammer Curls (Rope)', sets: 3, reps: '10-12', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Cable Concentration Curls', sets: 2, reps: '12-15', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE }
+                ],
+                'Leg Day 1': [
+                    { name: 'Goblet Squat', sets: 4, reps: '8-10', baseRef: 'gobletSquat', percentage: 100, isUpper: false, equipment: EQUIPMENT_TYPE.BARBELL },
+                    { name: 'Box Goblet Squat (Pause at bottom)', sets: 3, reps: '8-10', baseRef: 'gobletSquat', percentage: 85, isUpper: false, equipment: EQUIPMENT_TYPE.BARBELL },
+                    { name: 'Bulgarian Split Squat', sets: 3, reps: '10-12', baseRef: 'bulgarianSplit', percentage: 100, isUpper: false, equipment: EQUIPMENT_TYPE.DUMBBELL },
+                    { name: 'Leg Extension Machine', sets: 4, reps: '12-15', baseRef: 'legExtension', percentage: 100, isUpper: false, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Leg Extension (1.5 reps - pulse)', sets: 2, reps: '10-12', baseRef: 'legExtension', percentage: 80, isUpper: false, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Standing Calf Raise', sets: 4, reps: '12-15', baseRef: null, percentage: 0, isUpper: false, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Cable Crunches', sets: 3, reps: '15-20', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Cable Woodchops', sets: 3, reps: '12-15', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Plank Hold', sets: 3, reps: '60sec', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.BODYWEIGHT }
+                ],
+                'Chest Day 2': [
+                    { name: 'Standing DB Shoulder Press', sets: 4, reps: '8-10', baseRef: 'shoulderPress', percentage: 100, isUpper: true, equipment: EQUIPMENT_TYPE.DUMBBELL },
+                    { name: 'Arnold Press', sets: 3, reps: '10-12', baseRef: 'shoulderPress', percentage: 85, isUpper: true, equipment: EQUIPMENT_TYPE.DUMBBELL },
+                    { name: 'Spoto Press (1" from chest)', sets: 3, reps: '8-10', baseRef: 'benchPress', percentage: 85, isUpper: true, equipment: EQUIPMENT_TYPE.BARBELL },
+                    { name: 'Incline DB Flyes', sets: 3, reps: '10-12', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.DUMBBELL },
+                    { name: 'Cable Lateral Raises', sets: 4, reps: '12-15', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Cable Rear Delt Flyes', sets: 3, reps: '15-20', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Face Pulls', sets: 3, reps: '15-20', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Close-Grip Bench Press', sets: 3, reps: '8-10', baseRef: 'benchPress', percentage: 85, isUpper: true, equipment: EQUIPMENT_TYPE.BARBELL },
+                    { name: 'Skull Crushers (EZ Bar)', sets: 3, reps: '10-12', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.EZ_BAR }
+                ],
+                'Back Day 2': [
+                    { name: 'Seated Cable Row (V-Bar)', sets: 4, reps: '8-10', baseRef: 'cableRow', percentage: 100, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Wide Grip Cable Row', sets: 3, reps: '10-12', baseRef: 'cableRow', percentage: 90, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Single-Arm DB Row', sets: 3, reps: '10-12', baseRef: 'chestSupportedRow', percentage: 80, isUpper: true, equipment: EQUIPMENT_TYPE.DUMBBELL },
+                    { name: 'Chest Supported DB Row', sets: 3, reps: '12-15', baseRef: 'chestSupportedRow', percentage: 100, isUpper: true, equipment: EQUIPMENT_TYPE.DUMBBELL },
+                    { name: 'Reverse Pec Deck / Cable Flyes', sets: 3, reps: '15-20', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Hyperextension (Lower Back)', sets: 3, reps: '12-15', baseRef: null, percentage: 0, isUpper: false, equipment: EQUIPMENT_TYPE.BODYWEIGHT },
+                    { name: 'Preacher Curl (EZ Bar)', sets: 3, reps: '8-10', baseRef: 'ezBarCurl', percentage: 90, isUpper: true, equipment: EQUIPMENT_TYPE.EZ_BAR },
+                    { name: 'Incline DB Curls', sets: 3, reps: '10-12', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.DUMBBELL },
+                    { name: 'Cable Curls (21s - 7+7+7)', sets: 2, reps: '21 total', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE }
+                ],
+                'Leg Day 2': [
+                    { name: 'Bulgarian Split Squat (Heavy)', sets: 4, reps: '8-10', baseRef: 'bulgarianSplit', percentage: 110, isUpper: false, equipment: EQUIPMENT_TYPE.DUMBBELL },
+                    { name: 'Goblet Squat (Wide Stance)', sets: 3, reps: '10-12', baseRef: 'gobletSquat', percentage: 90, isUpper: false, equipment: EQUIPMENT_TYPE.BARBELL },
+                    { name: 'Hamstring Curl Machine', sets: 4, reps: '10-12', baseRef: 'hamstringCurl', percentage: 100, isUpper: false, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Hamstring Curl (Single Leg)', sets: 3, reps: '12-15', baseRef: 'hamstringCurl', percentage: 70, isUpper: false, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Leg Extension Machine', sets: 3, reps: '12-15', baseRef: 'legExtension', percentage: 100, isUpper: false, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Hyperextension (Glutes/Hams)', sets: 4, reps: '12-15', baseRef: null, percentage: 0, isUpper: false, equipment: EQUIPMENT_TYPE.BODYWEIGHT },
+                    { name: 'Seated Calf Raise', sets: 4, reps: '15-20', baseRef: null, percentage: 0, isUpper: false, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Cable Crunches (Heavy)', sets: 3, reps: '10-12', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Pallof Press (Anti-Rotation)', sets: 3, reps: '12-15', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.CABLE },
+                    { name: 'Dead Bug', sets: 3, reps: '15-20', baseRef: null, percentage: 0, isUpper: true, equipment: EQUIPMENT_TYPE.BODYWEIGHT }
+                ]
+            }
+        };
+
+        // Smart weight rounding based on equipment
+        function roundWeight(weight, equipmentType) {
+            if (!weight || weight <= 0) return 0;
+            
+            switch(equipmentType) {
+                case EQUIPMENT_TYPE.BARBELL:
+                    // Barbell: 45lb bar, round to nearest 5lbs (achievable with plate combos)
+                    return Math.round(weight / 5) * 5;
+                    
+                case EQUIPMENT_TYPE.EZ_BAR:
+                    // EZ Bar: 20lb bar, round to nearest 5lbs
+                    return Math.round(weight / 5) * 5;
+                    
+                case EQUIPMENT_TYPE.DUMBBELL:
+                    // Dumbbells: 2.5lb increments, max 52.5 per hand
+                    const rounded = Math.round(weight / 2.5) * 2.5;
+                    return Math.min(rounded, 52.5);
+                    
+                case EQUIPMENT_TYPE.CABLE:
+                    // Cable: 5lb increments (based on plate availability)
+                    return Math.round(weight / 5) * 5;
+                    
+                case EQUIPMENT_TYPE.BODYWEIGHT:
+                    return 0;
+                    
+                default:
+                    return Math.round(weight / 5) * 5;
+            }
+        }
+
+        // App State
+        let appData = {
+            setupComplete: false,
+            currentWeek: 1,
+            currentWorkout: null,
+            startingWeights: {
+                benchPress: 0,
+                inclinePress: 0,
+                shoulderPress: 0,
+                gobletSquat: 0,
+                bulgarianSplit: 0,
+                latPulldown: 0,
+                cableRow: 0,
+                chestSupportedRow: 0,
+                legExtension: 0,
+                hamstringCurl: 0,
+                ezBarCurl: 0
+            },
+            completedWorkouts: {},
+            bodyweightLogs: [],
+            weeklyVolume: {}
+        };
+
+        // Initialize
+        function init() {
+            loadData();
+            if (!appData.setupComplete) {
+                showSetupScreen();
+            } else {
+                showWorkouts();
+            }
+        }
+
+        // Storage
+        function saveData() {
+            localStorage.setItem('pplTrackerData', JSON.stringify(appData));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('pplTrackerData');
+            if (saved) {
+                appData = { ...appData, ...JSON.parse(saved) };
+            }
+        }
+
+        // Notifications
+        function showNotification(message) {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.classList.add('show');
+            setTimeout(() => notif.classList.remove('show'), 3000);
+            if ('vibrate' in navigator) {
+                navigator.vibrate(50);
+            }
+        }
+
+        // Setup Screen
+        function showSetupScreen() {
+            document.getElementById('nav').classList.add('hidden');
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="setup-screen">
+                    <h2>🏋️ Welcome to Your PPL Journey!</h2>
+                    <p>Enter your 8-rep max (8RM) for each exercise. Working weights will be calculated at 90% of your 8RM.</p>
+                    
+                    <div class="card">
+                        <h3>Enter Your Starting Weights (8RM in lbs)</h3>
+                        <div class="setup-grid">
+                            <div class="input-group">
+                                <label>Bench Press (Barbell)</label>
+                                <input type="number" id="setup-benchPress" placeholder="e.g., 165" step="5">
+                            </div>
+                            <div class="input-group">
+                                <label>Incline Press (per DB)</label>
+                                <input type="number" id="setup-inclinePress" placeholder="e.g., 50" step="2.5">
+                            </div>
+                            <div class="input-group">
+                                <label>Shoulder Press (per DB)</label>
+                                <input type="number" id="setup-shoulderPress" placeholder="e.g., 45" step="2.5">
+                            </div>
+                            <div class="input-group">
+                                <label>Goblet Squat (Barbell)</label>
+                                <input type="number" id="setup-gobletSquat" placeholder="e.g., 135" step="5">
+                            </div>
+                            <div class="input-group">
+                                <label>Bulgarian Split Squat (per DB)</label>
+                                <input type="number" id="setup-bulgarianSplit" placeholder="e.g., 40" step="2.5">
+                            </div>
+                            <div class="input-group">
+                                <label>Lat Pulldown (Cable)</label>
+                                <input type="number" id="setup-latPulldown" placeholder="e.g., 120" step="5">
+                            </div>
+                            <div class="input-group">
+                                <label>Cable Row</label>
+                                <input type="number" id="setup-cableRow" placeholder="e.g., 110" step="5">
+                            </div>
+                            <div class="input-group">
+                                <label>Chest Supported Row (per DB)</label>
+                                <input type="number" id="setup-chestSupportedRow" placeholder="e.g., 45" step="2.5">
+                            </div>
+                            <div class="input-group">
+                                <label>Leg Extension (Cable)</label>
+                                <input type="number" id="setup-legExtension" placeholder="e.g., 100" step="5">
+                            </div>
+                            <div class="input-group">
+                                <label>Hamstring Curl (Cable)</label>
+                                <input type="number" id="setup-hamstringCurl" placeholder="e.g., 90" step="5">
+                            </div>
+                            <div class="input-group">
+                                <label>EZ Bar Curl</label>
+                                <input type="number" id="setup-ezBarCurl" placeholder="e.g., 65" step="5">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn" onclick="completeSetup()">Start Program 💪</button>
+                </div>
+            `;
+        }
+
+        function completeSetup() {
+            const weights = {};
+            let allFilled = true;
+            
+            Object.keys(appData.startingWeights).forEach(key => {
+                const value = parseFloat(document.getElementById(`setup-${key}`).value);
+                if (!value || value <= 0) {
+                    allFilled = false;
+                } else {
+                    weights[key] = value;
+                }
+            });
+            
+            if (!allFilled) {
+                showNotification('Please fill in all starting weights');
+                return;
+            }
+            
+            appData.startingWeights = weights;
+            appData.setupComplete = true;
+            appData.currentWeek = 1;
+            saveData();
+            
+            document.getElementById('nav').classList.remove('hidden');
+            showNotification('Setup complete! Let\'s get started! 💪');
+            showWorkouts();
+        }
+
+        // Calculate target weight for an exercise
+        function calculateTargetWeight(exercise, week) {
+            if (!exercise.baseRef) return null;
+            
+            const baseWeight = appData.startingWeights[exercise.baseRef] || 0;
+            const workingWeight = baseWeight * 0.9;
+            const adjustedWeight = workingWeight * (exercise.percentage / 100);
+            
+            let weekWeight = adjustedWeight;
+            const increment = exercise.isUpper ? PROGRAM.upperIncrement : PROGRAM.lowerIncrement;
+            
+            // Week progression
+            if (week >= 3 && week <= 4) {
+                weekWeight += increment;
+            } else if (week === 5) {
+                weekWeight += increment * 2;
+            } else if (week === 6) {
+                weekWeight = (adjustedWeight + increment * 2) * 0.7;
+            } else if (week >= 7) {
+                weekWeight += increment * 3;
+            }
+            
+            // Round based on equipment type
+            return roundWeight(weekWeight, exercise.equipment);
+        }
+
+        // Workouts Tab
+        function showWorkouts() {
+            setActiveNav(0);
+            const content = document.getElementById('content');
+            
+            const isDeload = appData.currentWeek === PROGRAM.deloadWeek;
+            const weekProgress = getWeekProgress(appData.currentWeek);
+            
+            content.innerHTML = `
+                <div class="week-banner ${isDeload ? 'deload' : ''}">
+                    ${isDeload ? '⚠️ DELOAD WEEK - Recovery & Lighter Weights' : `Week ${appData.currentWeek} of ${PROGRAM.weeks}`}
+                </div>
+                
+                <div class="card">
+                    <h3>Week Progress</h3>
+                    <p>${weekProgress.completed} / ${weekProgress.total} workouts completed</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${(weekProgress.completed / weekProgress.total) * 100}%"></div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>Select Workout</h3>
+                    <div class="dropdown">
+                        <div class="dropdown-toggle" onclick="toggleWorkoutDropdown(event)">
+                            <span id="selectedWorkout">Choose a workout...</span>
+                            <span>▼</span>
+                        </div>
+                        <div class="dropdown-menu hidden" id="workoutDropdown">
+                            ${Object.keys(PROGRAM.workouts).map(name => `
+                                <div class="dropdown-item ${isWorkoutCompleted(name) ? 'selected' : ''}" 
+                                     onclick="selectWorkout('${name}')">
+                                    ${name} ${isWorkoutCompleted(name) ? '✓' : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="workoutContent"></div>
+            `;
+            
+            if (weekProgress.completed === weekProgress.total && appData.currentWeek < PROGRAM.weeks) {
+                showWeekCompleteModal();
+            } else if (appData.currentWeek === PROGRAM.weeks && weekProgress.completed === weekProgress.total) {
+                showProgramCompleteModal();
+            }
+        }
+
+        function toggleWorkoutDropdown(event) {
+            if (event) event.stopPropagation();
+            const dropdown = document.getElementById('workoutDropdown');
+            const dropdownContainer = dropdown.closest('.dropdown');
+            const isHidden = dropdown.classList.contains('hidden');
+            
+            // Close all other dropdowns first
+            document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                if (menu.id !== 'workoutDropdown') {
+                    menu.classList.add('hidden');
+                    menu.closest('.dropdown')?.classList.remove('open');
+                }
+            });
+            
+            // Toggle this dropdown
+            if (isHidden) {
+                dropdown.classList.remove('hidden');
+                dropdownContainer.classList.add('open');
+            } else {
+                dropdown.classList.add('hidden');
+                dropdownContainer.classList.remove('open');
+            }
+        }
+
+        function selectWorkout(name) {
+            appData.currentWorkout = name;
+            document.getElementById('selectedWorkout').textContent = name;
+            const dropdown = document.getElementById('workoutDropdown');
+            const dropdownContainer = dropdown.closest('.dropdown');
+            dropdown.classList.add('hidden');
+            dropdownContainer.classList.remove('open');
+            renderWorkout(name);
+        }
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdowns = document.querySelectorAll('.dropdown-menu');
+            dropdowns.forEach(dropdown => {
+                if (!dropdown.classList.contains('hidden')) {
+                    const parentDropdown = dropdown.closest('.dropdown');
+                    if (parentDropdown && !parentDropdown.contains(event.target)) {
+                        dropdown.classList.add('hidden');
+                        parentDropdown.classList.remove('open');
+                    }
+                }
+            });
+        });
+
+        function renderWorkout(name) {
+            const exercises = PROGRAM.workouts[name];
+            const workoutData = getWorkoutData(name);
+            
+            let html = `
+                <div class="card">
+                    <h2>${name}</h2>
+                    <div id="exercises">
+            `;
+            
+            exercises.forEach((exercise, exIdx) => {
+                html += `
+                    <div class="exercise-item">
+                        <div class="exercise-header">${exercise.name}</div>
+                `;
+                
+                for (let setIdx = 0; setIdx < exercise.sets; setIdx++) {
+                    const setData = workoutData.exercises?.[exIdx]?.sets?.[setIdx] || {};
+                    const targetWeight = calculateTargetWeight(exercise, appData.currentWeek);
+                    const isCompleted = setData.completed || false;
+                    
+                    html += `
+                        <div class="set-row">
+                            <div class="set-label">Set ${setIdx + 1}</div>
+                            <div class="set-inputs">
+                                ${targetWeight ? `<div class="set-target">${exercise.reps} reps @ ${targetWeight} lbs</div>` : `<div class="set-target">${exercise.reps} reps</div>`}
+                                ${targetWeight ? `
+                                    <div class="weight-input-group">
+                                        <button class="weight-btn" onclick="adjustWeight(${exIdx}, ${setIdx}, -5)">-</button>
+                                        <input type="number" 
+                                               class="weight-input" 
+                                               id="weight-${exIdx}-${setIdx}"
+                                               value="${setData.weight || targetWeight}"
+                                               step="${exercise.equipment === EQUIPMENT_TYPE.DUMBBELL ? '2.5' : '5'}"
+                                               onchange="updateSetData(${exIdx}, ${setIdx})">
+                                        <button class="weight-btn" onclick="adjustWeight(${exIdx}, ${setIdx}, 5)">+</button>
+                                    </div>
+                                ` : ''}
+                                <input type="number" 
+                                       class="reps-input" 
+                                       id="reps-${exIdx}-${setIdx}"
+                                       value="${setData.reps || ''}"
+                                       placeholder="${exercise.reps.split('-')[0]}"
+                                       onchange="updateSetData(${exIdx}, ${setIdx})">
+                            </div>
+                            <button class="complete-set-btn ${isCompleted ? 'completed' : ''}"
+                                    onclick="toggleSetComplete(${exIdx}, ${setIdx})">
+                                ${isCompleted ? '✓' : 'Done'}
+                            </button>
+                        </div>
+                    `;
+                }
+                
+                html += `</div>`;
+            });
+            
+            html += `
+                    </div>
+                    <div class="volume-display">
+                        <div class="volume-label">Workout Volume</div>
+                        <div class="volume-value" id="workoutVolume">0 lbs</div>
+                    </div>
+                    <button class="btn btn-success" onclick="completeWorkout()" style="margin-top: 16px;">
+                        Finish Workout ✓
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('workoutContent').innerHTML = html;
+            updateWorkoutVolume();
+        }
+
+        function adjustWeight(exIdx, setIdx, amount) {
+            const input = document.getElementById(`weight-${exIdx}-${setIdx}`);
+            const currentValue = parseFloat(input.value) || 0;
+            const step = parseFloat(input.step) || 5;
+            input.value = Math.max(0, currentValue + (amount > 0 ? step : -step));
+            updateSetData(exIdx, setIdx);
+            if ('vibrate' in navigator) navigator.vibrate(30);
+        }
+
+        function updateSetData(exIdx, setIdx) {
+            const workout = appData.currentWorkout;
+            const week = appData.currentWeek;
+            
+            if (!appData.completedWorkouts[week]) appData.completedWorkouts[week] = {};
+            if (!appData.completedWorkouts[week][workout]) appData.completedWorkouts[week][workout] = { exercises: [] };
+            if (!appData.completedWorkouts[week][workout].exercises[exIdx]) {
+                appData.completedWorkouts[week][workout].exercises[exIdx] = { sets: [] };
+            }
+            
+            const weightInput = document.getElementById(`weight-${exIdx}-${setIdx}`);
+            const repsInput = document.getElementById(`reps-${exIdx}-${setIdx}`);
+            
+            appData.completedWorkouts[week][workout].exercises[exIdx].sets[setIdx] = {
+                weight: weightInput ? parseFloat(weightInput.value) : null,
+                reps: parseInt(repsInput.value) || 0,
+                completed: appData.completedWorkouts[week][workout].exercises[exIdx].sets[setIdx]?.completed || false
+            };
+            
+            saveData();
+            updateWorkoutVolume();
+        }
+
+        function toggleSetComplete(exIdx, setIdx) {
+            const workout = appData.currentWorkout;
+            const week = appData.currentWeek;
+            
+            if (!appData.completedWorkouts[week]) appData.completedWorkouts[week] = {};
+            if (!appData.completedWorkouts[week][workout]) appData.completedWorkouts[week][workout] = { exercises: [] };
+            if (!appData.completedWorkouts[week][workout].exercises[exIdx]) {
+                appData.completedWorkouts[week][workout].exercises[exIdx] = { sets: [] };
+            }
+            if (!appData.completedWorkouts[week][workout].exercises[exIdx].sets[setIdx]) {
+                updateSetData(exIdx, setIdx);
+            }
+            
+            const setData = appData.completedWorkouts[week][workout].exercises[exIdx].sets[setIdx];
+            setData.completed = !setData.completed;
+            
+            saveData();
+            if ('vibrate' in navigator) navigator.vibrate(50);
+            
+            renderWorkout(workout);
+        }
+
+        function updateWorkoutVolume() {
+            const workout = appData.currentWorkout;
+            const week = appData.currentWeek;
+            const workoutData = appData.completedWorkouts[week]?.[workout];
+            
+            let totalVolume = 0;
+            
+            if (workoutData && workoutData.exercises) {
+                workoutData.exercises.forEach(ex => {
+                    if (ex && ex.sets) {
+                        ex.sets.forEach(set => {
+                            if (set && set.weight && set.reps) {
+                                totalVolume += set.weight * set.reps;
+                            }
+                        });
+                    }
+                });
+            }
+            
+            const volumeEl = document.getElementById('workoutVolume');
+            if (volumeEl) {
+                volumeEl.textContent = `${totalVolume.toLocaleString()} lbs`;
+            }
+        }
+
+        function completeWorkout() {
+            const workout = appData.currentWorkout;
+            const week = appData.currentWeek;
+            
+            if (!appData.completedWorkouts[week]) appData.completedWorkouts[week] = {};
+            if (!appData.completedWorkouts[week][workout]) {
+                appData.completedWorkouts[week][workout] = { completed: true, exercises: [] };
+            }
+            appData.completedWorkouts[week][workout].completed = true;
+            
+            let totalVolume = 0;
+            const workoutData = appData.completedWorkouts[week][workout];
+            if (workoutData.exercises) {
+                workoutData.exercises.forEach(ex => {
+                    if (ex && ex.sets) {
+                        ex.sets.forEach(set => {
+                            if (set && set.weight && set.reps) {
+                                totalVolume += set.weight * set.reps;
+                            }
+                        });
+                    }
+                });
+            }
+            
+            if (!appData.weeklyVolume[week]) appData.weeklyVolume[week] = {};
+            appData.weeklyVolume[week][workout] = totalVolume;
+            
+            saveData();
+            showNotification(`${workout} completed! 🎉`);
+            
+            if ('vibrate' in navigator) navigator.vibrate([100, 50, 100]);
+            
+            setTimeout(() => showWorkouts(), 500);
+        }
+
+        function getWorkoutData(name) {
+            const week = appData.currentWeek;
+            return appData.completedWorkouts[week]?.[name] || { exercises: [] };
+        }
+
+        function isWorkoutCompleted(name) {
+            const week = appData.currentWeek;
+            return appData.completedWorkouts[week]?.[name]?.completed || false;
+        }
+
+        function getWeekProgress(week) {
+            const total = PROGRAM.workoutsPerWeek;
+            let completed = 0;
+            
+            Object.keys(PROGRAM.workouts).forEach(name => {
+                if (appData.completedWorkouts[week]?.[name]?.completed) {
+                    completed++;
+                }
+            });
+            
+            return { completed, total };
+        }
+
+        function showWeekCompleteModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal">
+                    <h2>🎉 Week ${appData.currentWeek} Complete!</h2>
+                    <p>Congratulations! You've completed all workouts for Week ${appData.currentWeek}.</p>
+                    <p>Ready to move to Week ${appData.currentWeek + 1}?</p>
+                    <div class="modal-buttons">
+                        <button class="btn" onclick="advanceWeek()">Start Week ${appData.currentWeek + 1}</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function advanceWeek() {
+            appData.currentWeek++;
+            saveData();
+            document.querySelector('.modal-overlay')?.remove();
+            showNotification(`Welcome to Week ${appData.currentWeek}! 💪`);
+            showWorkouts();
+        }
+
+        function showProgramCompleteModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal">
+                    <h2>🏆 Program Complete!</h2>
+                    <p>Amazing work! You've completed the entire 8-week PPL program!</p>
+                    <p>What would you like to do next?</p>
+                    <div class="modal-buttons">
+                        <button class="btn" onclick="restartWithSameWeights()">Repeat Program</button>
+                        <button class="btn btn-success" onclick="restartWithNewWeights()">Start Fresh</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function restartWithSameWeights() {
+            appData.currentWeek = 1;
+            appData.completedWorkouts = {};
+            appData.weeklyVolume = {};
+            saveData();
+            document.querySelector('.modal-overlay')?.remove();
+            showNotification('Starting new cycle with same weights! 💪');
+            showWorkouts();
+        }
+
+        function restartWithNewWeights() {
+            if (confirm('This will reset your starting weights. Continue?')) {
+                appData.setupComplete = false;
+                document.querySelector('.modal-overlay')?.remove();
+                init();
+            }
+        }
+
+        // Bodyweight Tab
+        function showBodyweight() {
+            setActiveNav(1);
+            const content = document.getElementById('content');
+            
+            const sortedLogs = [...appData.bodyweightLogs].sort((a, b) => new Date(a.date) - new Date(b.date));
+            const currentWeight = sortedLogs.length > 0 ? sortedLogs[sortedLogs.length - 1].weight : 165;
+            const startWeight = sortedLogs.length > 0 ? sortedLogs[0].weight : 165;
+            const change = currentWeight - startWeight;
+            
+            content.innerHTML = `
+                <div class="card">
+                    <h2>Current Stats</h2>
+                    <div class="stat-card">
+                        <div class="stat-value">${currentWeight}</div>
+                        <div class="stat-label">Current Weight (lbs)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${change >= 0 ? '+' : ''}${change.toFixed(1)}</div>
+                        <div class="stat-label">Change from Start (lbs)</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>Log Bodyweight</h3>
+                    <div class="input-group">
+                        <label>Weight (lbs)</label>
+                        <input type="number" id="newWeight" placeholder="${currentWeight}" step="0.1">
+                    </div>
+                    <button class="btn" onclick="logBodyweight()">Log Weight</button>
+                </div>
+                
+                ${sortedLogs.length >= 2 ? `
+                    <div class="card">
+                        <h3>Weight Trend</h3>
+                        <div class="chart-container">
+                            ${renderBodyweightChart(sortedLogs)}
+                        </div>
+                    </div>
+                ` : ''}
+                
+                ${sortedLogs.length > 0 ? `
+                    <div class="card">
+                        <h3>History</h3>
+                        ${sortedLogs.reverse().map(log => `
+                            <div class="set-row" style="grid-template-columns: 1fr auto; justify-content: space-between;">
+                                <span>${new Date(log.date).toLocaleDateString()}</span>
+                                <span style="font-weight: 600;">${log.weight} lbs</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        function logBodyweight() {
+            const weight = parseFloat(document.getElementById('newWeight').value);
+            if (!weight || weight <= 0) {
+                showNotification('Please enter a valid weight');
+                return;
+            }
+            
+            appData.bodyweightLogs.push({
+                date: new Date().toISOString(),
+                weight: weight
+            });
+            
+            saveData();
+            showNotification('Bodyweight logged! 📊');
+            showBodyweight();
+        }
+
+        function renderBodyweightChart(logs) {
+            if (logs.length < 2) return '<p style="text-align: center; opacity: 0.5;">Need at least 2 entries for chart</p>';
+            
+            const maxWeight = Math.max(...logs.map(l => l.weight));
+            const minWeight = Math.min(...logs.map(l => l.weight));
+            const range = maxWeight - minWeight || 10;
+            const padding = range * 0.2;
+            
+            const points = logs.map((log, i) => {
+                const x = (i / (logs.length - 1)) * 100;
+                const y = 100 - (((log.weight - minWeight + padding) / (range + padding * 2)) * 100);
+                return `${x},${y}`;
+            }).join(' ');
+            
+            return `
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width: 100%; height: 180px;">
+                    <polyline points="${points}" class="chart-line" />
+                    ${logs.map((log, i) => {
+                        const x = (i / (logs.length - 1)) * 100;
+                        const y = 100 - (((log.weight - minWeight + padding) / (range + padding * 2)) * 100);
+                        return `<circle cx="${x}" cy="${y}" r="2" class="chart-point" />`;
+                    }).join('')}
+                </svg>
+                <div style="display: flex; justify-content: space-between; margin-top: 12px; font-size: 11px; opacity: 0.6;">
+                    <span>${new Date(logs[0].date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                    <span>${new Date(logs[logs.length - 1].date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                </div>
+            `;
+        }
+
+        // Stats Tab
+        function showStats() {
+            setActiveNav(2);
+            const content = document.getElementById('content');
+            
+            let totalWorkouts = 0;
+            Object.values(appData.completedWorkouts).forEach(week => {
+                Object.values(week).forEach(workout => {
+                    if (workout.completed) totalWorkouts++;
+                });
+            });
+            
+            let totalVolume = 0;
+            Object.values(appData.weeklyVolume).forEach(week => {
+                Object.values(week).forEach(vol => {
+                    totalVolume += vol;
+                });
+            });
+            
+            const weeklyVolumeData = [];
+            for (let week = 1; week <= appData.currentWeek; week++) {
+                let weekTotal = 0;
+                if (appData.weeklyVolume[week]) {
+                    Object.values(appData.weeklyVolume[week]).forEach(vol => {
+                        weekTotal += vol;
+                    });
+                }
+                weeklyVolumeData.push({ week, volume: weekTotal });
+            }
+            
+            content.innerHTML = `
+                <div class="card">
+                    <h2>Program Stats</h2>
+                    <div class="stat-card">
+                        <div class="stat-value">${totalWorkouts}</div>
+                        <div class="stat-label">Workouts Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${(totalVolume / 1000).toFixed(1)}K</div>
+                        <div class="stat-label">Total Volume (lbs)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${appData.currentWeek}</div>
+                        <div class="stat-label">Current Week</div>
+                    </div>
+                </div>
+                
+                ${weeklyVolumeData.length >= 2 ? `
+                    <div class="card">
+                        <h3>Weekly Volume Progress</h3>
+                        <div class="chart-container">
+                            ${renderVolumeChart(weeklyVolumeData)}
+                        </div>
+                    </div>
+                ` : ''}
+                
+                ${weeklyVolumeData.length >= 2 ? `
+                    <div class="card">
+                        <h3>Week-to-Week Comparison</h3>
+                        ${weeklyVolumeData.slice(0, -1).map((week, i) => {
+                            const nextWeek = weeklyVolumeData[i + 1];
+                            const increase = nextWeek.volume - week.volume;
+                            const percentChange = week.volume > 0 ? ((increase / week.volume) * 100).toFixed(1) : 0;
+                            return `
+                                <div class="set-row" style="grid-template-columns: 1fr; gap: 4px;">
+                                    <div style="font-weight: 600;">Week ${week.week} → Week ${nextWeek.week}</div>
+                                    <div style="font-size: 13px; opacity: 0.8;">
+                                        ${week.volume.toLocaleString()} lbs → ${nextWeek.volume.toLocaleString()} lbs
+                                    </div>
+                                    <div style="font-size: 14px; color: ${increase >= 0 ? '#4caf50' : '#f44336'}; font-weight: 600;">
+                                        ${increase >= 0 ? '+' : ''}${increase.toLocaleString()} lbs (${percentChange}%)
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                ` : '<div class="card"><p style="text-align: center; opacity: 0.5;">Complete more workouts to see stats</p></div>'}
+            `;
+        }
+
+        function renderVolumeChart(data) {
+            const maxVolume = Math.max(...data.map(d => d.volume), 1000);
+            
+            return `
+                <div class="bar-chart">
+                    ${data.map(d => {
+                        const height = (d.volume / maxVolume) * 100;
+                        return `
+                            <div class="bar" style="height: ${height}%;">
+                                <div class="bar-value">${(d.volume / 1000).toFixed(1)}K</div>
+                                <div class="bar-label">W${d.week}</div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        // Settings Tab
+        function showSettings() {
+            setActiveNav(3);
+            const content = document.getElementById('content');
+            
+            content.innerHTML = `
+                <div class="card">
+                    <h2>Settings</h2>
+                    
+                    <h3 style="margin-bottom: 12px;">Starting Weights (8RM)</h3>
+                    <p style="opacity: 0.7; font-size: 13px; margin-bottom: 16px;">
+                        Editing these will recalculate all future week targets.
+                    </p>
+                    
+                    ${Object.entries(appData.startingWeights).map(([key, value]) => {
+                        const label = key.replace(/([A-Z])/g, ' $1').trim()
+                            .split(' ')
+                            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                            .join(' ');
+                        return `
+                            <div class="input-group">
+                                <label>${label}</label>
+                                <input type="number" 
+                                       id="setting-${key}" 
+                                       value="${value}" 
+                                       step="2.5"
+                                       onchange="updateStartingWeight('${key}')">
+                            </div>
+                        `;
+                    }).join('')}
+                    
+                    <button class="btn btn-danger" onclick="resetProgram()" style="margin-top: 24px;">
+                        Reset Program
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <h3>About</h3>
+                    <p style="opacity: 0.7; line-height: 1.6; font-size: 14px;">
+                        8-Week PPL Hypertrophy Program<br>
+                        Progressive overload: +5 lbs upper, +10 lbs lower every 2 weeks<br>
+                        Week 6: Deload at 70% intensity<br><br>
+                        Made for muscle growth and strength gains 💪
+                    </p>
+                </div>
+            `;
+        }
+
+        function updateStartingWeight(key) {
+            const value = parseFloat(document.getElementById(`setting-${key}`).value);
+            if (value && value > 0) {
+                appData.startingWeights[key] = value;
+                saveData();
+                showNotification('Starting weight updated! Targets recalculated.');
+            }
+        }
+
+        function resetProgram() {
+            if (confirm('This will reset your entire program including all workout logs. Continue?')) {
+                if (confirm('Are you absolutely sure? This cannot be undone!')) {
+                    localStorage.removeItem('pplTrackerData');
+                    location.reload();
+                }
+            }
+        }
+
+        // Navigation
+        function setActiveNav(index) {
+            document.querySelectorAll('.nav-item').forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        // Initialize app
+        window.addEventListener('load', init);
+
+        // Prevent zoom on mobile
+        document.addEventListener('gesturestart', function(e) {
+            e.preventDefault();
+        });
+
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function(event) {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+    </script>
+</body>
+</html>
